@@ -28,10 +28,6 @@ export default function DailySet () {
       return
     }
 
-    useEffect(() => {
-      localStorage.setItem('questionNumber', questionNumber)
-    }, [questionNumber])
-
     const { data, error } = await supabase.rpc('get_random_questions')
 
     if (error) {
@@ -41,14 +37,20 @@ export default function DailySet () {
       return
     }
 
-    setQuestions(data)
-    localStorage.setItem('dailyQuestions', JSON.stringify(data))
+    setQuestions(data ?? [])
+    localStorage.setItem('dailyQuestions', JSON.stringify(data ?? []))
     setLoading(false)
   }
 
+  // Load questions when the component mounts
   useEffect(() => {
     getRandomQuestions()
   }, [])
+
+  // Save the current question number
+  useEffect(() => {
+    localStorage.setItem('questionNumber', questionNumber)
+  }, [questionNumber])
 
   // Handle form submission
   function guess (e) {
@@ -112,30 +114,32 @@ export default function DailySet () {
       >
         <div
           className='
-          game-card
-          w-full max-w-3xl
-          mt-6 sm:mt-10 lg:mt-16
-          p-4 sm:p-6 lg:p-8
-        '
+            game-card
+            w-full max-w-3xl
+            mt-6 sm:mt-10 lg:mt-16
+            p-4 sm:p-6 lg:p-8
+          '
         >
           <label
             htmlFor='guess'
             className='
-            block text-center font-semibold
-            text-sm sm:text-base
-            mb-3
-          '
+              block text-center font-semibold
+              text-sm sm:text-base
+              mb-3
+            '
           >
-            Question {questionNumber} out of {questions.length}
+            {loading
+              ? 'Loading...'
+              : `Question ${questionNumber} out of ${questions.length}`}
           </label>
 
           <h1
             className='
-            text-xl sm:text-2xl md:text-3xl
-            font-bold text-center
-            mb-4 sm:mb-6
-            break-words
-          '
+              text-xl sm:text-2xl md:text-3xl
+              font-bold text-center
+              mb-4 sm:mb-6
+              break-words
+            '
           >
             {loading
               ? 'Loading questions...'
@@ -168,36 +172,36 @@ export default function DailySet () {
               disabled={questionFinished || !currentQuestion}
               required
               className='
-              w-full min-w-0 flex-1
-              bg-white text-black
-              border-2 border-gray-300
-              rounded-xl
-              px-3 sm:px-5
-              py-3
-              text-lg sm:text-xl md:text-2xl
-              text-center font-bold
-              tabular-nums
-              outline-none
-              focus:border-blue-500
-              transition-colors duration-200
-              disabled:opacity-50
-            '
+                w-full min-w-0 flex-1
+                bg-white text-black
+                border-2 border-gray-300
+                rounded-xl
+                px-3 sm:px-5
+                py-3
+                text-lg sm:text-xl md:text-2xl
+                text-center font-bold
+                tabular-nums
+                outline-none
+                focus:border-blue-500
+                transition-colors duration-200
+                disabled:opacity-50
+              '
             />
 
             <button
               type='submit'
               disabled={questionFinished || !currentQuestion}
               className='
-              w-full sm:w-auto
-              bg-black text-white
-              px-6 py-3
-              rounded-xl font-bold
-              cursor-pointer
-              hover:bg-gray-800
-              transition-colors
-              disabled:opacity-50
-              disabled:cursor-not-allowed
-            '
+                w-full sm:w-auto
+                bg-black text-white
+                px-6 py-3
+                rounded-xl font-bold
+                cursor-pointer
+                hover:bg-gray-800
+                transition-colors
+                disabled:opacity-50
+                disabled:cursor-not-allowed
+              '
             >
               Guess
             </button>
@@ -207,12 +211,12 @@ export default function DailySet () {
         <div
           id='Daily-Set__bottom'
           className='
-          mt-4
-          w-full max-w-3xl
-          flex flex-col gap-3
-          min-w-0
-          overflow-x-auto
-        '
+            mt-4
+            w-full max-w-3xl
+            flex flex-col gap-3
+            min-w-0
+            overflow-x-auto
+          '
         >
           {guessValues.map((value, index) => (
             <Feedback
@@ -228,13 +232,13 @@ export default function DailySet () {
         <div
           id='Daily-Set__bottom--buttons'
           className='
-          w-full max-w-3xl
-          flex flex-col sm:flex-row
-          items-stretch sm:items-center
-          justify-center
-          gap-3 sm:gap-4
-          mt-4 mb-8
-        '
+            w-full max-w-3xl
+            flex flex-col sm:flex-row
+            items-stretch sm:items-center
+            justify-center
+            gap-3 sm:gap-4
+            mt-4 mb-8
+          '
         >
           {questionFinished && questionNumber < questions.length && (
             <button
