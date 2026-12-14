@@ -4,17 +4,38 @@ import { supabase } from '../lib/supabaseClient.js'
 
 export default function DailySet () {
   const [questions, setQuestions] = useState([])
-  const [guessValues, setGuessValues] = useState([])
+
+  const [guessValues, setGuessValues] = useState(() => {
+    return JSON.parse(localStorage.getItem('guessValues') || '[]')
+  })
+
   const [questionNumber, setQuestionNumber] = useState(() => {
     return Number(localStorage.getItem('questionNumber')) || 1
   })
-  const [attempts, setAttempts] = useState(0)
+
+  const [attempts, setAttempts] = useState(() => {
+    return Number(localStorage.getItem('attempts')) || 0
+  })
+
+  const [score, setScore] = useState(() => {
+    return Number(localStorage.getItem('score')) || 0
+  })
+
   const [guessInput, setGuessInput] = useState('')
-  const [message, setMessage] = useState('')
-  const [questionFinished, setQuestionFinished] = useState(false)
+
+  const [message, setMessage] = useState(() => {
+    return localStorage.getItem('message') || ''
+  })
+
+  const [questionFinished, setQuestionFinished] = useState(() => {
+    return localStorage.getItem('questionFinished') === 'true'
+  })
+
   const [loading, setLoading] = useState(true)
 
   const currentQuestion = questions[questionNumber - 1]
+  const tolerance = 0.10
+  const maxAttempts = 5
 
   // Retrieve questions from Supabase
   const getRandomQuestions = async () => {
@@ -42,15 +63,20 @@ export default function DailySet () {
     setLoading(false)
   }
 
-  // Load questions when the component mounts
+  // Load questions
   useEffect(() => {
     getRandomQuestions()
   }, [])
 
-  // Save the current question number
+  // Save game progress
   useEffect(() => {
     localStorage.setItem('questionNumber', questionNumber)
-  }, [questionNumber])
+    localStorage.setItem('score', score)
+    localStorage.setItem('attempts', attempts)
+    localStorage.setItem('guessValues', JSON.stringify(guessValues))
+    localStorage.setItem('questionFinished', questionFinished)
+    localStorage.setItem('message', message)
+  }, [questionNumber, score, attempts, guessValues, questionFinished, message])
 
   // Handle form submission
   function guess (e) {
@@ -66,6 +92,12 @@ export default function DailySet () {
       return
     }
 
+    const correctAnswer = Number(currentQuestion.answer)
+    const allowedDifference = Math.abs(correctAnswer) * tolerance
+    const actualDifference = Math.abs(guessValue - correctAnswer)
+
+    const isCorrect = actualDifference <= allowedDifference
+
     const nextAttempts = attempts + 1
 
     setAttempts(nextAttempts)
@@ -73,12 +105,13 @@ export default function DailySet () {
     setGuessInput('')
     setMessage('')
 
-    // Check if the guess is correct
-    if (guessValue === Number(currentQuestion.answer)) {
-      setMessage('Correct!')
+    // Check if the guess is within 10% tolerance
+    if (isCorrect) {
+      setMessage(`Correct! The answer is ${correctAnswer}.`)
+      setScore(prev => prev + 1)
       setQuestionFinished(true)
-    } else if (nextAttempts >= 5) {
-      setMessage(`The correct answer is ${currentQuestion.answer}.`)
+    } else if (nextAttempts >= maxAttempts) {
+      setMessage(`The correct answer is ${correctAnswer}.`)
       setQuestionFinished(true)
     }
   }
@@ -103,6 +136,7 @@ export default function DailySet () {
   // Restart the game
   function restart () {
     setQuestionNumber(1)
+    setScore(0)
     resetQuestion()
   }
 
@@ -139,6 +173,7 @@ export default function DailySet () {
               font-bold text-center
               mb-4 sm:mb-6
               break-words
+              select-none
             '
           >
             {loading
@@ -206,6 +241,13 @@ export default function DailySet () {
               Guess
             </button>
           </form>
+        </div>
+
+        {/* Score counter */}
+        <div className='w-full max-w-3xl mt-3 text-center select-none'>
+          <p className='text-sm font-semibold text-gray-500'>
+            Score: {score} / 5
+          </p>
         </div>
 
         <div
