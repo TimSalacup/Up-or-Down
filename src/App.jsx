@@ -26,7 +26,7 @@ export default function App () {
         
       </div>
       <footer className='flex justify-center items-end mt-24 bg-black w-[100vw] h-[30vh] p-8'>
-        <h2 className='text-[rgb(230,230,230)]'>© 2024 Higher or Lower</h2>
+        <h2 className='text-[rgb(230,230,230)]'>© 2025 Higher or Lower</h2>
       </footer>
     </>
   )
